@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b2a8f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Clips">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="app.css">
+<title>Clips OS</title>
+</head><body>
+<header class="top">
+  <h1>Clips</h1>
+  <form id="addForm" class="add">
+    <input id="url" inputmode="url" autocomplete="off" placeholder="Paste a TikTok, YouTube, Instagram or Facebook link" aria-label="Link" required>
+    <input id="note" maxlength="1000" autocomplete="off" placeholder="Why save it? (optional)" aria-label="Note">
+    <button type="submit" id="saveBtn">Save</button>
+  </form>
+</header>
+<main>
+  <p class="msg" id="msg" role="status" hidden></p>
+  <div class="filters">
+    <div class="chips" role="group" aria-label="Status">
+      <button type="button" data-status="new" aria-pressed="true">To watch <b id="nNew">0</b></button>
+      <button type="button" data-status="done" aria-pressed="false">Watched <b id="nDone">0</b></button>
+      <button type="button" data-status="" aria-pressed="false">All</button>
+    </div>
+    <input id="q" type="search" placeholder="Search title, summary, tags" aria-label="Search">
+  </div>
+  <div id="list" class="grid"></div>
+</main>
+<script src="app.js"></script>
+</body></html>
