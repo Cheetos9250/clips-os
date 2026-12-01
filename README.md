@@ -19,3 +19,11 @@ Secrets (set in Cloudflare / GitHub only, never in this repo): `ACCESS_TEAM_DOMA
 ```
 npm test
 ```
+
+## Deploy (owner approves first; plan step 4)
+1. GitHub → Settings → Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (same as Life OS), `CLIPS_SERVICE_TOKEN` (new long random value; Life OS gets the same one later), optional `GEMINI_API_KEY`.
+2. Actions → **Deploy** → Run workflow → tick `deploy_production` and, the first time only, `create_database` (creates an empty D1 `clips-db`).
+3. Cloudflare → Workers → clips-os → workers.dev → turn on **Cloudflare Access** (your email only), then add Variables `ALLOWED_EMAIL`, `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and run Deploy again. Until then the API answers 503.
+4. Open the app on the iPad → Share → Add to Home Screen. Clips are still saved in Life OS until step 5 (copy) is approved.
+
+Every PR runs the tests and `scripts/secret-scan.mjs` (workflow "Test and secret scan").

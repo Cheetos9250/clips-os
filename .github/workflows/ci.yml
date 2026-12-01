@@ -1,0 +1,24 @@
+name: Test and secret scan
+# Public repo: every PR and every push to main runs the tests and checks for things that must never be committed.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: No tokens, keys or private addresses in tracked files
+        run: node scripts/secret-scan.mjs
