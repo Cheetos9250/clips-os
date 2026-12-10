@@ -19,3 +19,5 @@ Secrets (set in Cloudflare / GitHub only, never in this repo): `ACCESS_TEAM_DOMA
 ```
 npm test
 ```
+
+Icon: Fluent Emoji 3D (Microsoft, MIT License) https://github.com/microsoft/fluentui-emoji
