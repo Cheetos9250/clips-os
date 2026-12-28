@@ -1,4 +1,4 @@
-# แผนแยกคลังคลิปออกจาก Life OS (ร่าง 30 พ.ย. 2026 · ยังไม่ได้ลงมือ)
+# แผนแยกคลังคลิปออกจาก Life OS (ร่าง 30 พ.ย. 2026 · ทำขั้น 1–3 แล้ว)
 
 > ตัดสินใจแล้ว (HANDOFF 29 พ.ย.): คลังคลิปเป็นแอปของตัวเอง · ทำหลัง Money OS · ย้ายแบบ copy + ตรวจ ไม่ลบข้อมูลเดิม
 > แบบเดียวกับ Money OS (`docs/money-os-plan.md`, repo `money-os`) — ใช้โครงเดิมได้เกือบทั้งหมด. สถานะรวม: `STATUS.md` ใน `second-brain`
@@ -22,7 +22,7 @@
 1. สร้าง repo (ผู้ใช้สร้างเอง ว่าง) + Worker + D1 + migration ตาราง `clips` (คอลัมน์เหมือนเดิม มีเทสต์ตรวจ) + ล็อกอิน Cloudflare Access (copy จาก Money OS)
 2. ย้ายโค้ด `src/clips.js` + เทสต์ + `/api/summary` + export + service token ให้ Life OS
 3. หน้าเว็บ + ไอคอน iPad (รายการ, ค้นหา, กรองหัวข้อ, ยังไม่ดู/ดูแล้ว, เพิ่มลิงก์, Share Sheet ผ่าน iOS Shortcut)
-4. ⚠️ ถามก่อน: deploy + ตั้ง secret (`GEMINI_API_KEY` ถ้าใช้)
+4. ⚠️ ถามก่อน: deploy + ตั้ง secret (`GEMINI_API_KEY` ถ้าใช้) — ฐานข้อมูลเปล่า `clips-db` + migration `0001` สร้างแล้ว 29 ธ.ค. 2026, ยังไม่ deploy
 5. ⚠️ ถามก่อน: copy ตาราง `clips` → ตรวจจำนวนแถว + จำนวนต่อสถานะ/หัวข้อ ให้ตรง 100%
 6. Life OS: Today/Digest/Gemini อ่านจาก Clips OS; ถ้า Clips OS ล่ม แสดง "คลิป: อ่านไม่ได้" ไม่ทำให้ Today พัง
 7. ปิดหน้าคลิปใน Life OS (ซ่อนเมนู + API ตอบ 410 พร้อมลิงก์). **ตารางเดิมไม่ลบ**
