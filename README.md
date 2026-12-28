@@ -12,7 +12,7 @@ Cloudflare Worker + D1 + a small web app (own iPad icon). Data lives in D1, neve
 | `src/ai.js` | Workers AI, Claude or OpenAI; Gemini can watch YouTube links (`GEMINI_API_KEY`) |
 | `src/auth.js` | Cloudflare Access JWT; without Access the app stays closed |
 | `src/worker.js` | routes, `/api/summary` and `/api/export`, Life OS service token |
-| `public/` | web app; `/?url=<link>&note=<text>` saves at once (iOS Shortcut / Share Sheet) |
+| `public/` | web app; `/?url=<link>&note=<text>` saves at once (iOS Shortcut / Share Sheet); a failed save keeps the link in the form. The tab and the search stay in the address (`?show=done`, `?show=all`, `&q=`) |
 
 Secrets (set in Cloudflare / GitHub only, never in this repo): `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAIL`, `CLIPS_SERVICE_TOKEN`, optional `GEMINI_API_KEY`.
 
