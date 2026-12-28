@@ -15,22 +15,22 @@
 <header class="top">
   <h1>Clips</h1>
   <form id="addForm" class="add">
-    <input id="url" inputmode="url" autocomplete="off" placeholder="Paste a TikTok, YouTube, Instagram or Facebook link" aria-label="Link" required>
-    <input id="note" maxlength="1000" autocomplete="off" placeholder="Why save it? (optional)" aria-label="Note">
+    <input id="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a video link" aria-label="Video link" required>
+    <input id="note" maxlength="1000" autocomplete="off" placeholder="Note (optional)" aria-label="Note">
     <button type="submit" id="saveBtn">Save</button>
   </form>
 </header>
 <main>
-  <p class="msg" id="msg" role="status" hidden></p>
   <div class="filters">
     <div class="chips" role="group" aria-label="Status">
-      <button type="button" data-status="new" aria-pressed="true">To watch <b id="nNew">0</b></button>
-      <button type="button" data-status="done" aria-pressed="false">Watched <b id="nDone">0</b></button>
+      <button type="button" data-status="new" aria-pressed="true">To watch <b id="nNew"></b></button>
+      <button type="button" data-status="done" aria-pressed="false">Watched <b id="nDone"></b></button>
       <button type="button" data-status="" aria-pressed="false">All</button>
     </div>
-    <input id="q" type="search" placeholder="Search title, summary, tags" aria-label="Search">
+    <input id="q" type="search" placeholder="Search" aria-label="Search clips">
   </div>
-  <div id="list" class="grid"></div>
+  <div id="list" class="grid" tabindex="-1"><p class="empty">Loading…</p></div>
 </main>
+<p class="msg" id="msg" role="status"></p>
 <script src="app.js"></script>
 </body></html>
