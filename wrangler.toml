@@ -21,4 +21,5 @@ binding = "AI"
 APP_VERSION = "0.1.0"
 WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 WORKERS_AI_JSON_MODE = "off"
-# ACCESS_TEAM_DOMAIN, ACCESS_AUD, ALLOWED_EMAIL, CLIPS_SERVICE_TOKEN (optional GEMINI_API_KEY): secrets, never here.
+OPENROUTER_MODEL = "openrouter/free"   # clip summaries: any model id from openrouter.ai/models. Used once the OPENROUTER_API_KEY secret is set; Workers AI is the backup.
+# ACCESS_TEAM_DOMAIN, ACCESS_AUD, ALLOWED_EMAIL, CLIPS_SERVICE_TOKEN (optional GEMINI_API_KEY, OPENROUTER_API_KEY): secrets, never here.

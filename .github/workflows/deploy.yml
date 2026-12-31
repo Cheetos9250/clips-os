@@ -47,6 +47,7 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CLIPS_SERVICE_TOKEN: ${{ secrets.CLIPS_SERVICE_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       # Secrets, not variables: this repo is public, so anyone can read the logs and variables are not hidden there.
       ALLOWED_EMAIL: ${{ secrets.ALLOWED_EMAIL }}
       ACCESS_TEAM_DOMAIN: ${{ secrets.ACCESS_TEAM_DOMAIN }}
@@ -118,6 +119,7 @@ jobs:
             printf '%s' "$CLIPS_SERVICE_TOKEN" | npx wrangler secret put CLIPS_SERVICE_TOKEN
           fi
           if [ -n "$GEMINI_API_KEY" ]; then printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY; fi
+          if [ -n "$OPENROUTER_API_KEY" ]; then printf '%s' "$OPENROUTER_API_KEY" | npx wrangler secret put OPENROUTER_API_KEY; fi
 
       - name: Smoke test
         run: |

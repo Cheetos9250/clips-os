@@ -2,6 +2,7 @@
 // it immediately from what the link exposes (title, caption, description) plus the user's note.
 // The AI cannot watch the video itself; the summary says so when there is too little text.
 import { complete } from "./ai.js";
+import { aiReady, askJSON } from "./openrouter.js";
 
 const nowIso = () => new Date().toISOString();
 const uid = () => `clip_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
@@ -111,9 +112,15 @@ export async function watchWithGemini(env, clip, fetchImpl = fetch) {
   } catch (e) { console.error("gemini_watch_failed", e?.name || e?.message); return null; }
 }
 
+/** OpenRouter (OPENROUTER_API_KEY). Gets the public link text only, not the owner's note; null on any failure, so Workers AI takes over. */
+async function summarizeWithOpenRouter(env, { platform, title, author, caption }, fetchImpl) {
+  if (!aiReady(env) || !(title || caption)) return null;
+  return askJSON(env, SUMMARY_PROMPT, { platform, title, author, caption }, (o) => (typeof o.summary === "string" && o.summary.trim() ? o : null), { timeoutMs: 20000, fetchImpl }).catch(() => null);
+}
+
 export async function summarizeClip(env, clip, fetchImpl = fetch) {
   const input = { platform: clip.platform, title: clip.title, author: clip.author, caption: clip.caption, user_note: clip.note };
-  const raw = (await watchWithGemini(env, clip, fetchImpl)) ||
+  const raw = (await watchWithGemini(env, clip, fetchImpl)) || (clip.note ? null : await summarizeWithOpenRouter(env, clip, fetchImpl)) ||
     parseObject(await complete(env, SUMMARY_PROMPT, `<clip>${JSON.stringify(input)}</clip>`, { json: true, maxTokens: 800, fetchImpl }));
   if (!raw || typeof raw.summary !== "string" || !raw.summary.trim()) throw Object.assign(new Error("bad json"), { reason: "schema_invalid" });
   const list = (v, n) => (Array.isArray(v) ? v.map((x) => String(x).trim().slice(0, 140)).filter(Boolean).slice(0, n) : []);
