@@ -129,9 +129,9 @@ $("#list").addEventListener("click", async (e) => {
   quiet = Date.now() + 500; // the next card just moved under the finger
 });
 
-// iOS Share Sheet / Shortcut: open https://<clips-os>/?url=<link>&note=<text> and it saves straight away.
+// iOS Share Sheet / Shortcut: open https://<clips-os>/?url=<link>&note=<text> to review the link before saving.
 // The link stays in the form and the address until it is saved, so a failed save loses nothing.
 const qs = new URLSearchParams(location.search);
 readUrl(); load();
-if (qs.get("url")) { $("#url").value = qs.get("url"); $("#note").value = qs.get("note") || ""; save($("#url").value, $("#note").value); }
+if (qs.get("url")) { $("#url").value = qs.get("url"); $("#note").value = qs.get("note") || ""; }
 }

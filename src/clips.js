@@ -48,7 +48,20 @@ function meta(html, name) {
 
 async function fetchWithTimeout(fetchImpl, url, ms, init = {}) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
-  try { return await fetchImpl(url, { ...init, signal: ctl.signal, redirect: "follow" }); } finally { clearTimeout(t); }
+  try {
+    let next = cleanUrl(url);
+    if (!next) return null;
+    for (let redirects = 0; ; redirects++) {
+      const response = await fetchImpl(next, { ...init, signal: ctl.signal, redirect: "manual" });
+      if (![301, 302, 303, 307, 308].includes(response.status)) return response;
+      if (redirects >= 3) return null;
+      const location = response.headers.get("location");
+      if (!location) return null;
+      try { next = cleanUrl(new URL(location, next).href); } catch { next = null; }
+      if (!next) return null;
+      await response.body?.cancel();
+    }
+  } finally { clearTimeout(t); }
 }
 
 /** Best-effort public metadata. Never throws. */
@@ -185,7 +198,14 @@ export async function handleClipsApi(db, email, env, method, p, body, url, deps 
     const status = ["new", "done"].includes(body.status) ? body.status : row.status;
     const note = body.note !== undefined ? (String(body.note || "").trim().slice(0, 1000) || null) : row.note;
     const tags = Array.isArray(body.tags) ? JSON.stringify(body.tags.map((x) => String(x).trim().replace(/^#/, "").slice(0, 30)).filter(Boolean).slice(0, 10)) : row.tags;
-    await db.prepare("UPDATE clips SET status=?, note=?, tags=?, updated_at=? WHERE id=? AND user_email=?").bind(status, note, tags, nowIso(), row.id, email).run();
+    const statements = [db.prepare("UPDATE clips SET status=?, note=?, tags=?, updated_at=? WHERE id=? AND user_email=?").bind(status, note, tags, nowIso(), row.id, email)];
+    if (row.status !== "done" && status === "done") {
+      statements.push(db.prepare("INSERT INTO clip_watch_state (clip_id,user_email,watched_at) VALUES (?,?,?) ON CONFLICT(clip_id) DO UPDATE SET user_email=excluded.user_email, watched_at=excluded.watched_at")
+        .bind(row.id, email, nowIso()));
+    } else if (row.status === "done" && status !== "done") {
+      statements.push(db.prepare("DELETE FROM clip_watch_state WHERE clip_id=? AND user_email=?").bind(row.id, email));
+    }
+    await db.batch(statements);
     return J({ clip: view(await get(row.id)) });
   }
 
