@@ -84,14 +84,16 @@ test("health and identity use APP_VERSION when configured", async () => {
   assert.equal((await call(env, "GET", "/api/me")).body.version, "test-build");
 });
 
-test("served HTML has a restrictive CSP with approved cover hosts", async () => {
-  const env = { ASSETS: { fetch: async () => new Response("<!doctype html>", { headers: { "content-type": "text/html; charset=utf-8" } }) } };
-  const response = await handle(new Request("https://clips.example/"), env, {});
-  const csp = response.headers.get("content-security-policy");
+test("static asset headers configure a restrictive CSP for served pages", () => {
+  const headers = readFileSync(new URL("../public/_headers", import.meta.url), "utf8");
+  assert.match(headers, /^\/\*\s*\n/m);
+  const csp = headers.match(/^\s+Content-Security-Policy:\s*(.+)$/m)?.[1];
+  assert.ok(csp);
   assert.match(csp, /default-src 'self'/);
   assert.match(csp, /img-src 'self' data: https:\/\/i\.ytimg\.com/);
   assert.match(csp, /https:\/\/\*\.tiktokcdn\.com/);
   assert.match(csp, /https:\/\/\*\.fbcdn\.net/);
+  assert.match(csp, /https:\/\/\*\.cdninstagram\.com/);
   assert.match(csp, /object-src 'none'/);
 });
 

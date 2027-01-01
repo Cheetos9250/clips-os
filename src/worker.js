@@ -6,7 +6,6 @@ export const VERSION = "0.1.0";
 const J = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 const err = (status, code, message) => J({ error: code, message }, status);
-const CSP = "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data: https://i.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com https://*.fbcdn.net https://*.cdninstagram.com";
 const appVersion = (env) => env.APP_VERSION || VERSION;
 const SERVICE_RE = /^[A-Za-z0-9_-]{32,200}$/;
 const same = (a, b) => { a = String(a || ""); b = String(b || ""); if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
@@ -34,12 +33,7 @@ export async function clipsSummary(db, email, today = bkkDay()) {
 export async function handle(request, env, ctx, deps = {}) {
   const url = new URL(request.url);
   if (!url.pathname.startsWith("/api/")) {
-    if (!env.ASSETS) return J({ error: "not_found" }, 404);
-    const asset = await env.ASSETS.fetch(request);
-    if (!/text\/html/i.test(asset.headers.get("content-type") || "")) return asset;
-    const headers = new Headers(asset.headers);
-    headers.set("content-security-policy", CSP);
-    return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
+    return env.ASSETS ? env.ASSETS.fetch(request) : J({ error: "not_found" }, 404);
   }
   if (url.pathname === "/api/health") {
     let db = false;
