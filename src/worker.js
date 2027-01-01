@@ -6,6 +6,7 @@ export const VERSION = "0.1.0";
 const J = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" } });
 const err = (status, code, message) => J({ error: code, message }, status);
+const appVersion = (env) => env.APP_VERSION || VERSION;
 const SERVICE_RE = /^[A-Za-z0-9_-]{32,200}$/;
 const same = (a, b) => { a = String(a || ""); b = String(b || ""); if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 const bkkDay = (ms = Date.now()) => new Date(ms + 7 * 3600000).toISOString().slice(0, 10);
@@ -25,17 +26,19 @@ export async function clipsSummary(db, email, today = bkkDay()) {
   const [unwatched, saved, watched] = await Promise.all([
     one("SELECT COUNT(*) AS n FROM clips WHERE user_email=? AND deleted_at IS NULL AND status='new'", email),
     one("SELECT COUNT(*) AS n FROM clips WHERE user_email=? AND deleted_at IS NULL AND created_at>=?", email, weekStartIso),
-    one("SELECT COUNT(*) AS n FROM clips WHERE user_email=? AND deleted_at IS NULL AND status='done' AND updated_at>=?", email, weekStartIso)]);
+    one("SELECT COUNT(*) AS n FROM clips c JOIN clip_watch_state w ON w.clip_id=c.id AND w.user_email=c.user_email WHERE c.user_email=? AND c.deleted_at IS NULL AND c.status='done' AND w.watched_at>=?", email, weekStartIso)]);
   return { date: today, clips_unwatched: unwatched.n, clips_saved_week: saved.n, clips_watched_week: watched.n };
 }
 
 export async function handle(request, env, ctx, deps = {}) {
   const url = new URL(request.url);
-  if (!url.pathname.startsWith("/api/")) return env.ASSETS ? env.ASSETS.fetch(request) : J({ error: "not_found" }, 404);
+  if (!url.pathname.startsWith("/api/")) {
+    return env.ASSETS ? env.ASSETS.fetch(request) : J({ error: "not_found" }, 404);
+  }
   if (url.pathname === "/api/health") {
     let db = false;
     try { db = !!(await env.DB.prepare("SELECT 1 AS ok").first())?.ok; } catch { db = false; }
-    return J({ ok: db, version: VERSION }, db ? 200 : 503);
+    return J({ ok: db, version: appVersion(env) }, db ? 200 : 503);
   }
   const auth = serviceAuth(request, env) || await authenticate(request, env, deps.fetch || fetch);
   if (!auth.ok) return J({ error: auth.why || "unauthorized" }, auth.status || 401);
@@ -46,9 +49,11 @@ export async function handle(request, env, ctx, deps = {}) {
     const raw = await request.text();
     if (raw.length > 100_000) return err(413, "too_big", "Too large.");
     if (raw) { try { body = JSON.parse(raw); } catch { return err(400, "invalid_json", "Invalid JSON."); } }
+    if (["POST", "PATCH"].includes(method) && (!raw || !body || typeof body !== "object" || Array.isArray(body)))
+      return err(400, "invalid_body", "JSON body must be an object.");
   }
   const db = env.DB, email = auth.email;
-  if (p[1] === "me" && method === "GET") return J({ email, version: VERSION });
+  if (p[1] === "me" && method === "GET") return J({ email, version: appVersion(env) });
   if (p[1] === "summary" && method === "GET") return J(await clipsSummary(db, email));
   if (p[1] === "export" && method === "GET")
     return J({ exported_at: new Date().toISOString(), format: "clips-os-export-v1", clips: (await db.prepare("SELECT * FROM clips WHERE user_email=?").bind(email).all()).results });
